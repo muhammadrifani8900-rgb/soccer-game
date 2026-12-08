@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verdant XI — Floodlit Cup Football</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ffffff' stroke='%230f172a' stroke-width='2.5'/%3E%3Cpolygon points='16,9 22,13 20,20 12,20 10,13' fill='%230f172a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="arena-shell">
+      <canvas id="pitch-canvas" width="1280" height="800" aria-label="Verdant XI soccer pitch"></canvas>
+
+      <!-- Top Broadcast Scoreboard -->
+      <header id="scoreboard" class="broadcast-bug">
+        <div class="bug-main">
+          <div class="team-pill home">
+            <span id="hud-home-badge" class="club-swatch"></span>
+            <span id="hud-home-code" class="club-code">SOL</span>
+            <span id="hud-home-score" class="score-num">0</span>
+          </div>
+          <div class="clock-box">
+            <span id="hud-half" class="half-tag">1ST</span>
+            <span id="hud-clock" class="clock-text">00:00</span>
+          </div>
+          <div class="team-pill away">
+            <span id="hud-away-score" class="score-num">0</span>
+            <span id="hud-away-code" class="club-code">VAL</span>
+            <span id="hud-away-badge" class="club-swatch"></span>
+          </div>
+        </div>
+        <div class="bug-meta">
+          <div class="poss-track" title="Live Possession">
+            <div id="hud-poss-home" class="poss-seg"></div>
+            <div id="hud-poss-away" class="poss-seg"></div>
+          </div>
+          <div class="bug-controls">
+            <button id="hud-tactic" class="mini-pill" type="button">[1] BALANCED</button>
+            <button id="mute-btn" class="mini-pill" type="button">SOUND ON</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Goal Celebration Banner -->
+      <section id="goal-banner" class="goal-banner hidden" aria-live="polite">
+        <div id="goal-headline" class="goal-headline">GOAL! SOLARIS FC</div>
+        <div id="goal-sub" class="goal-sub">#9 E. Vera · 64' · 98 KM/H</div>
+      </section>
+
+      <!-- Set Piece / Restart Toast -->
+      <div id="restart-toast" class="restart-toast hidden">THROW-IN · SOL</div>
+
+      <!-- Bottom-Left Active Player Card -->
+      <aside id="player-card" class="player-card hidden">
+        <div class="player-top">
+          <span id="player-num" class="jersey-num">9</span>
+          <div class="player-id">
+            <div id="player-name" class="player-name">E. Vera</div>
+            <div id="player-role" class="player-role">ST</div>
+          </div>
+          <span id="stamina-pct" class="stamina-pct">100%</span>
+        </div>
+        <div class="stamina-track">
+          <div id="stamina-fill" class="stamina-fill"></div>
+        </div>
+        <div id="player-action" class="player-action">IN POSSESSION · AIM PASS OR RISING SHOT</div>
+      </aside>
+
+      <!-- Bottom-Right Compact Controls Strip -->
+      <footer id="controls-bar" class="controls-bar hidden">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>Mouse</kbd> Aim</span>
+        <span><kbd>LMB</kbd>/<kbd>Space</kbd> Shoot / Tackle</span>
+        <span><kbd>RMB</kbd>/<kbd>E</kbd> Pass / Slide</span>
+        <span><kbd>F</kbd> Through / Press</span>
+        <span><kbd>C</kbd> Lob</span>
+        <span><kbd>Shift</kbd> Sprint</span>
+        <span><kbd>Q</kbd> Switch</span>
+        <span><kbd>1-3</kbd> Tactics</span>
+      </footer>
+
+      <!-- Title & Match Setup Overlay -->
+      <section id="title-overlay" class="modal-backdrop">
+        <div class="modal-card title-card">
+          <div class="eyebrow">FLOODLIT CUP FOOTBALL · 6V6</div>
+          <h1 class="game-title">VERDANT XI</h1>
+          <p class="game-tagline">Shape the attack with mouse-aimed passes, curved rising shots, team pressing, and tactical stamina.</p>
+
+          <div class="setup-grid">
+            <div class="setup-group">
+              <label>YOUR CLUB (HOME)</label>
+              <div id="home-club-select" class="chip-row"></div>
+            </div>
+            <div class="setup-group">
+              <label>OPPONENT (AWAY)</label>
+              <div id="away-club-select" class="chip-row"></div>
+            </div>
+            <div class="setup-group">
+              <label>AI INTENSITY</label>
+              <div id="difficulty-select" class="chip-row"></div>
+            </div>
+            <div class="setup-group">
+              <label>MATCH LENGTH</label>
+              <div id="length-select" class="chip-row"></div>
+            </div>
+          </div>
+
+          <button id="kickoff-btn" class="primary-cta" type="button">KICK OFF MATCH</button>
+          <div class="title-keys">WASD / Arrows Move · Mouse Aim · LMB/Space Shoot · RMB/E Pass · F Through-Ball &amp; Press · Shift Sprint</div>
+        </div>
+      </section>
+
+      <!-- Halftime Overlay -->
+      <section id="halftime-overlay" class="modal-backdrop hidden">
+        <div class="modal-card compact-card">
+          <div class="eyebrow">HALF TIME</div>
+          <h2 id="halftime-score" class="big-score">SOL 1 – 1 VAL</h2>
+          <div id="halftime-stats" class="stats-list"></div>
+          <button id="resume-half-btn" class="primary-cta" type="button">START 2ND HALF</button>
+        </div>
+      </section>
+
+      <!-- Full-Time Match Summary Overlay -->
+      <section id="fulltime-overlay" class="modal-backdrop hidden">
+        <div class="modal-card fulltime-card">
+          <div class="eyebrow">FULL TIME · MATCH COMPLETE</div>
+          <h2 id="ft-title" class="ft-winner">SOLARIS FC WIN</h2>
+          <div class="ft-scoreboard">
+            <div class="ft-club"><span id="ft-home-dot" class="ft-dot"></span><span id="ft-home-name">SOLARIS FC</span></div>
+            <div id="ft-score" class="ft-score">3 – 1</div>
+            <div class="ft-club"><span id="ft-away-name">VALE UNITED</span><span id="ft-away-dot" class="ft-dot"></span></div>
+          </div>
+          <div id="ft-scorers" class="scorers-grid"></div>
+          <div id="ft-stats" class="stats-list"></div>
+          <div class="action-row">
+            <button id="rematch-btn" class="primary-cta" type="button">PLAY REMATCH</button>
+            <button id="menu-btn" class="secondary-cta" type="button">CHANGE CLUBS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pause-overlay" class="modal-backdrop hidden">
+        <div class="modal-card compact-card">
+          <div class="eyebrow">MATCH PAUSED</div>
+          <h2 class="big-score">VERDANT XI</h2>
+          <div class="action-row">
+            <button id="resume-pause-btn" class="primary-cta" type="button">RESUME</button>
+            <button id="quit-pause-btn" class="secondary-cta" type="button">CLUB SELECT</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
